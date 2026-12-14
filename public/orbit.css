@@ -1,0 +1,35 @@
+html:has(#orbit[open]){overflow:hidden}
+#orbit{position:fixed;inset:0;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;border:0;overflow:hidden;color:white;background:#04020b;isolation:isolate;touch-action:manipulation;user-select:none;--edge:clamp(18px,4vw,76px)}
+#orbit::backdrop{background:transparent}
+#orbit canvas{z-index:-1;pointer-events:auto;touch-action:none}
+#orbit button{color:white;min-height:44px}
+#orbit button:focus-visible{outline:2px solid #e3c7ff;outline-offset:4px}
+#orbit .hud,.telemetry,.meter{position:absolute;left:var(--edge);right:var(--edge)}
+#orbit .hud,.signature,.telemetry,#choices{display:flex;align-items:center;justify-content:space-between}
+#orbit .hud{top:max(3vh,env(safe-area-inset-top))}
+.signature{font-weight:600;gap:14px;letter-spacing:-.035em}
+.signature img{width:46px;mix-blend-mode:screen}
+#bypass{font-size:14px;display:flex;align-items:center;gap:10px}
+#bypass span{font-size:21px}
+#bypass:hover,#replay:hover{color:#cbaaff}
+.launch{position:absolute;text-align:center;width:100%;top:43%;transform:translateY(-50%);pointer-events:none;transition:opacity .25s}
+#signal,.telemetry{font:12px ui-monospace,monospace;color:#dec9ff;text-transform:uppercase;letter-spacing:.16em}
+#signal{letter-spacing:.34em;font-weight:600;text-shadow:0 2px 10px black}
+#orbit h2{font-size:clamp(52px,min(12vw,17vh),180px);letter-spacing:-.085em;line-height:1;margin:1.6vh 0 2vh;padding-right:.08em;background:linear-gradient(#fff 30%,#d7beff 76%,#895cc9);background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px #180631)}
+#hint{font-size:clamp(14px,1.25vw,21px);color:#f4edff;text-shadow:0 1px 6px #150527;max-width:88vw;margin:auto;line-height:1.45}
+#choices{justify-content:center;gap:12px;margin-top:3.6vh;pointer-events:auto}
+#orbit #play{color:#170c2a;padding:0 32px}
+#play:before{content:'';border:6px solid transparent;border-left:9px solid;border-right:0}
+#orbit #enter{background:#0b071bbb;backdrop-filter:blur(12px);border-color:#ffffff77}
+#orbit #enter:hover{background:#421886}
+.telemetry{bottom:max(6vh,36px);pointer-events:none}
+.telemetry b{font-size:16px;color:white;margin-left:6px}
+.meter{bottom:max(3.7vh,22px);height:2px;background:#efe6ff26}
+.meter i{display:block;width:100%;height:100%;background:#ce9bff;transform-origin:left;box-shadow:0 0 12px #a951ff}
+#orbit[data-state=run] .launch,#orbit[data-state=warp] :is(.launch,.hud,.meter,.telemetry){visibility:hidden;opacity:0}
+#orbit[data-state=run] canvas{cursor:pointer}
+#orbit[data-state=warp]{animation:depart 1.18s both}
+@keyframes depart{0%,65%{opacity:1}100%{opacity:0}}
+@media(max-width:650px){.signature{gap:8px;font-size:14px}.signature img{width:34px}.telemetry,#signal{font-size:10px}.telemetry{letter-spacing:.04em}.telemetry b{display:block;margin:4px 0 0}.telemetry div:last-child{text-align:right}#orbit .pill,#orbit #play{font-size:14px;padding:0 18px;height:46px}#orbit h2{font-size:19vw}#hint{max-width:280px}footer{flex-wrap:wrap;gap:16px}#replay{width:100%;text-align:left}}
+@media(max-height:500px){#orbit h2{font-size:12vh;margin:4px 0}#orbit .hud{top:3px}#choices{margin-top:9px}#orbit .pill{height:42px}.telemetry{bottom:14px}.meter{bottom:7px}.launch{top:44%}#signal{display:none}}
+#orbit h2{letter-spacing:-.062em}

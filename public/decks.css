@@ -1,0 +1,47 @@
+section.deck:not(.hero){padding:0;position:relative}
+.stage{padding:7svh 0}
+.deckhead,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.deck .deckhead h2{animation:none;margin:0;font-size:clamp(34px,5vw,94px)}
+.controls button{width:46px;height:46px;border-radius:50%;border:1px solid #ffffff47;font-size:22px}
+.controls button:hover{background:#8138cf}
+.controls button:disabled{opacity:.28;cursor:default}
+.controls output{font:14px monospace;letter-spacing:.1em;color:#dacafe;margin-right:10px}
+.frames{margin:4vh 0;perspective:1300px}
+.shot{display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(120deg,#15111f,#0a0910);border:1px solid #ffffff20;border-radius:28px;overflow:hidden;min-height:min(55svh,660px)}
+.caption{padding:4vw;align-self:center}
+.caption small{color:var(--accent);font:12px/1.5 monospace;text-transform:uppercase;letter-spacing:.12em}
+.caption h3{font-size:clamp(32px,4.1vw,86px);line-height:1.02;margin:18px 0;overflow-wrap:anywhere}
+.caption p{font-size:clamp(16px,1.35vw,24px);line-height:1.55;color:#c7becf}
+.caption strong{color:white}
+.caption .links:not(:empty){margin-top:24px}
+.caption .links a{color:var(--accent)}
+.poster{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--accent) 33%,#080711),#080711 76%);isolation:isolate;position:relative;color:var(--accent);overflow:hidden}
+.poster:before,.poster:after{content:'';position:absolute;width:82%;aspect-ratio:1;transform:rotate(-24deg) scaleY(.57);border:1px solid currentColor;border-radius:50%;opacity:.39;z-index:-1}
+.poster:after{width:113%;opacity:.22;transform:rotate(27deg) scaleY(.43)}
+.poster img,.poster svg,.poster b{width:min(45%,30svh);border-radius:22%;box-shadow:0 15px 60px #0006;aspect-ratio:1;object-fit:contain}
+.poster svg,.poster b{background:#0b0712;padding:7%;border:1px solid #ffffff29}
+.poster b{display:grid;place-items:center;padding:0;font-size:min(7vw,10svh);letter-spacing:-.07em}
+.track{height:2px;background:#ffffff1f}
+.track i{display:block;background:var(--v);transform-origin:left;height:100%;box-shadow:0 0 14px #8748ff}
+.pinned .stage{position:sticky;top:0;min-height:100svh;display:flex;justify-content:center;flex-direction:column}
+.pinned .frames{display:grid}
+.pinned .shot{grid-area:1/1;min-width:0;backface-visibility:hidden}
+.shot[hidden]{display:none}
+@media(max-width:940px){nav{gap:14px;font-size:13px}}
+@media(max-width:760px){
+ .deck .deckhead h2{font-size:clamp(23px,7.2vw,42px)}
+ .controls{gap:6px}.controls button{width:36px;height:36px;font-size:18px}
+ .controls output{font-size:11px;margin-right:2px;letter-spacing:0}
+ .deckhead{gap:4px}.stage{padding:4svh 0}.frames{margin:3svh 0}
+ .shot{grid-template-columns:100%;grid-template-rows:min(31svh,66vw) 1fr;border-radius:20px;min-height:0}
+ .caption{padding:22px}.caption h3{font-size:clamp(27px,7vw,38px);margin:10px 0}
+ .caption p,.caption .links{font-size:15px}.caption .links:not(:empty){margin-top:14px}
+ .caption small{font-size:10px}.poster img,.poster svg,.poster b{width:min(45%,22svh)}.poster b{font-size:12vw}
+}
+@media(max-height:520px) and (orientation:landscape){.shot{grid-template-columns:35% 65%;grid-template-rows:auto}.caption{padding:16px}.caption h3{font-size:24px}.caption p{font-size:14px}.poster b{font-size:8vh}}
+@media(max-height:735px) and (max-width:760px){
+ .shot{grid-template-rows:24svh 1fr}.poster img,.poster svg,.poster b{width:min(34%,19svh)}
+ .caption{padding:16px}.caption p{font-size:14px}.caption h3{font-size:24px}
+}
+@media(max-width:355px){.deckhead{flex-wrap:wrap}.deck .deckhead h2{font-size:21px}}
+@media(max-height:520px) and (orientation:landscape){.shot{grid-template-rows:auto}}
