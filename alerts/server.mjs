@@ -16,10 +16,10 @@ export function server(env=process.env,send=fetch,now=Date.now){
  return createServer(async (req,res)=>{
   const reply=status=>{res.writeHead(status);res.end()}
   res.setHeader('Cache-Control','no-store')
+  res.setHeader('Access-Control-Allow-Origin',site)
   if(req.url==='/health'&&req.method==='GET')return reply(200)
   if(req.url==='/ready'&&req.method==='GET')return reply(configured?200:503)
   if(req.url!=='/query'||req.headers.origin!==site)return reply(403)
-  res.setHeader('Access-Control-Allow-Origin',site)
   res.setHeader('Access-Control-Allow-Methods','POST')
   res.setHeader('Access-Control-Allow-Headers','Content-Type')
   if(req.method==='OPTIONS')return reply(204)

@@ -44,3 +44,20 @@ test('provider rejection is not success',async t=>{
  const post=await run(t,env,async()=>new Response(null,{status:400}))
  assert.equal(await post(event()),502)
 })
+test('portfolio can check readiness without transmitting an inquiry',async t=>{
+ const app=server({}).listen(0,'127.0.0.1')
+ await once(app,'listening')
+ t.after(()=>app.close())
+ const res=await fetch('http://127.0.0.1:'+app.address().port+'/ready',{headers:{Origin:origin}})
+ assert.equal(res.headers.get('access-control-allow-origin'),origin)
+ assert.equal(res.status,503)
+})
+test('confirmed message and reply email map to separate parameters',async t=>{
+ let params
+ const post=await run(t,env,async(url,opts)=>{
+  params=JSON.parse(opts.body).template.components[0].parameters
+  return Response.json({messages:[{id:'mock'}]})
+ })
+ assert.equal(await post({...event(),message:'Hello\nNaman',contact:'test@example.com'}),202)
+ assert.deepEqual(params.map(p=>p.text),['Hello Naman','test@example.com'])
+})

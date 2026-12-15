@@ -46,18 +46,37 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 }
 @media(max-width:540px){dialog{padding:18px}#launch{padding:0;width:46px}#launch span:last-child{display:none}}
 @media print{#launch,dialog{display:none}}
+#share{margin-top:15px;color:#dcceff;border-color:#a77cff77}
+#review{display:block;border:0;border-radius:0;background:none;padding:0}
+#review label{display:block;margin:12px 0;font-size:14px}
+#review textarea,#review input[type=email]{display:block;width:100%;margin-top:6px;border:1px solid #7d659f;border-radius:13px;background:#090811;padding:12px;color:white;font:16px/1.35 Arial,sans-serif;resize:vertical}
+#review input[type=email]:focus{border-color:#e1ccff}
+#review input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#af88ff}
+#review p{font-size:14px;color:#d9cdef}
+#confirm{background:#e7d9ff;color:#1d0736}
+#confirm:disabled{opacity:.5;cursor:wait}
 </style>
 <button id="launch" aria-label="Ask AI about Naman" aria-haspopup="dialog"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Ask AI</span></button>
 <dialog aria-labelledby="name">
 <header><strong id="name">Portfolio assistant</strong><button class="round" id="close" aria-label="Close assistant" autofocus>×</button></header>
-<div id="q" hidden></div>
+<div id="chat"><div id="q" hidden></div>
 <div id="answer" aria-live="polite">Hi! I’m Naman’s AI guide. Ask me about his projects, skills or experience.</div>
 <div class="row"><a id="go" hidden></a><button id="read">Read aloud</button></div>
 <div id="topics" class="row"><button>Projects</button><button>Tech stack</button><button>Experience</button><button>Contact</button><button id="more" hidden>Tell me more</button></div>
 <form><input aria-label="Your question" placeholder="Ask about Naman…" maxlength="260" autocomplete="off">
 <button class="round" type="submit" aria-label="Send question"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
 <button class="round" type="button" id="mic" aria-label="Start voice input" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4M9 22h6"/></svg></button></form>
-<p id="status" role="status"></p><p id="privacy">Your browser may send audio to its speech service. This site doesn’t save your questions.</p>
+<p id="status" role="status"></p><p id="privacy">Your browser may send audio to its speech service. Only messages you choose to share go to Naman.</p>
+<button id="share">Share an inquiry with Naman ↗</button></div>
+<form id="review" hidden>
+<h3>Send Naman a message</h3>
+<p>Review your message first. Leave out passwords, payment details and other sensitive information.</p>
+<label>Message<textarea id="message" rows="4" maxlength="400" required></textarea></label>
+<label>Reply email (optional)<input type="email" id="reply" maxlength="120" placeholder="you@example.com"></label>
+<label id="permission" hidden><input id="consent" type="checkbox"> Send this message and any email I entered to Naman via WhatsApp.</label>
+<div class="row"><button type="button" id="back">Back</button><button id="confirm" hidden>Send via WhatsApp</button><a id="email" hidden>Open email app ↗</a></div>
+<p id="notice" role="status"></p>
+</form>
 </dialog>`
 const $=s=>ui.querySelector(s), dialog=$('dialog'), mic=$('#mic'), input=$('input'), read=$('#read'), go=$('#go'), answer=$('#answer')
 $('#name').prepend($('.wave').cloneNode(true))
@@ -232,7 +251,82 @@ go.onclick=event=>{
 }
 $('#launch').onclick=()=>dialog.showModal()
 $('#close').onclick=()=>dialog.close()
-dialog.addEventListener('close',()=>{stop();input.value='';selected=null;$('#more').hidden=true;$('#q').hidden=true;$('#q').textContent='';go.hidden=true;answer.textContent=greeting})
+dialog.addEventListener('close',()=>{stop();resetInquiry();input.value='';selected=null;$('#more').hidden=true;$('#q').hidden=true;$('#q').textContent='';go.hidden=true;answer.textContent=greeting})
+const endpoint='https://naman-portfolio-inquiries.onrender.com'
+const review=$('#review'),confirmSend=$('#confirm'),notice=$('#notice'),message=$('#message'),reply=$('#reply'),consent=$('#consent')
+let session=0
+function resetInquiry(){
+ session++
+ review.reset()
+ review.hidden=true
+ $('#chat').hidden=false
+ $('#email').hidden=confirmSend.hidden=$('#permission').hidden=true
+ $('#email').removeAttribute('href')
+ confirmSend.disabled=message.disabled=reply.disabled=consent.disabled=consent.required=false
+ notice.textContent=''
+}
+function fallback(){
+ confirmSend.hidden=$('#permission').hidden=true
+ consent.required=false
+ $('#email').hidden=false
+ notice.textContent='WhatsApp delivery is unavailable. Nothing was sent. You can review and send this inquiry in your email app.'
+}
+$('#email').onclick=e=>{
+ if(!message.value.trim()||!review.reportValidity()){e.preventDefault();return}
+ const address=document.querySelector('#contact a[href^="mailto:"]').href
+ $('#email').href=address+'?subject=Portfolio%20inquiry&body='+encodeURIComponent(message.value.trim()+(reply.value?'\nReply to '+reply.value:''))
+}
+$('#back').onclick=()=>{resetInquiry();$('#share').focus()}
+$('#share').onclick=async()=>{
+ stop()
+ resetInquiry()
+ const key=session
+ $('#chat').hidden=true
+ review.hidden=false
+ message.value=input.value.trim()||text($('#q'))
+ dialog.scrollTop=0
+ message.focus()
+ notice.textContent='Checking WhatsApp availability…'
+ try{
+  const res=await fetch(endpoint+'/ready',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)})
+  if(session!==key)return
+  if(!res.ok)return fallback()
+  confirmSend.hidden=$('#permission').hidden=false
+  consent.required=true
+  notice.textContent=''
+ }catch{if(session===key)fallback()}
+}
+review.onsubmit=async e=>{
+ e.preventDefault()
+ if(confirmSend.hidden||confirmSend.disabled||!consent.checked||!review.reportValidity())return
+ if(!message.value.trim()){notice.textContent='Enter a message first.';return}
+ const key=session
+ const body=JSON.stringify({id:crypto.randomUUID(),message:message.value.trim(),contact:reply.value.trim(),consent:true})
+ confirmSend.disabled=message.disabled=reply.disabled=consent.disabled=true
+ notice.textContent='Submitting your inquiry…'
+ try{
+  const res=await fetch(endpoint+'/query',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',body,signal:AbortSignal.timeout(20000)})
+  if(key!==session)return
+  if(res.status===202){
+   notice.textContent='WhatsApp accepted your inquiry for delivery.'
+   confirmSend.hidden=true
+   return
+  }
+  if(res.status===429||res.status===503){
+   message.disabled=reply.disabled=false
+   fallback()
+   return
+  }
+  if(res.status===400){
+   confirmSend.disabled=message.disabled=reply.disabled=consent.disabled=false
+   notice.textContent='Check the message and reply email, then try again.'
+   return
+  }
+  throw Error()
+ }catch{
+  if(key===session)notice.textContent='Delivery is unconfirmed. Please avoid sending a duplicate.'
+ }
+}
 const greeting=text(answer)
 dialog.addEventListener('click',e=>{if(e.target===dialog){
  const r=dialog.getBoundingClientRect()
