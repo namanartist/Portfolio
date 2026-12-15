@@ -266,6 +266,7 @@ function resetInquiry(){
  notice.textContent=''
 }
 function fallback(){
+ $('#email').href=document.querySelector('#contact a[href^="mailto:"]').href
  confirmSend.hidden=$('#permission').hidden=true
  consent.required=false
  $('#email').hidden=false
