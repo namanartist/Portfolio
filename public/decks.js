@@ -29,6 +29,7 @@ function render(){
  const i=Math.round(pos),k=pos-i,amount=Math.min(1,Math.max(0,(Math.abs(k)-.19)/.31))
  show(d,i)
  const card=d.cards[i]
+ card.style.setProperty('--sweep',(-k*amount*76)+'px')
  card.style.opacity=1-amount*.78
  card.style.transform='translate3d(0,'+(-k*amount*19)+'%,'+(-amount*170)+'px) rotateX('+k*amount*19+'deg)'
  card.firstElementChild.firstElementChild.style.transform='scale('+(1+amount*.22)+') rotate('+(-k*amount*15)+'deg)'
@@ -37,7 +38,7 @@ function render(){
 function layout(){
  for(const d of decks){
  d.node.classList.add('pinned');d.node.style.height=''
- d.cards.forEach(c=>{c.hidden=false;c.style.transform='';c.style.opacity='';c.firstElementChild.firstElementChild.style.transform=''})
+ d.cards.forEach(c=>{c.hidden=false;c.style.removeProperty('--sweep');c.style.transform='';c.style.opacity='';c.firstElementChild.firstElementChild.style.transform=''})
  const h=d.stage.offsetHeight,idx=Math.max(0,d.index);d.index=-1
  d.step=reduce.matches||h>innerHeight+2?0:Math.round(h*.69)
  if(d.step)d.node.style.height=(h+d.step*(d.cards.length-1))+'px'

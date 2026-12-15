@@ -61,4 +61,4 @@ document.querySelectorAll('fieldset').forEach((group,i)=>{
  const buttons=group.querySelectorAll('button');
  buttons.forEach((button,j)=>button.onclick=()=>{state[i]=j;buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(j===k)));update()})
 });input.addEventListener('input',update);update();
-</script></body></html>
+</script><script src="scroll-scenes.js"></script></body></html>
