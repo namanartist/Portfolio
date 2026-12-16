@@ -19,3 +19,32 @@
  .category:not([hidden]) .chips span{transition:border-color .25s,transform .25s}
  .evidence a:focus-visible,.chips span:focus-visible,.actions>*:focus-within{opacity:1!important;translate:none!important}
 }
+
+/* Two drifting banks share one texture behind the portfolio. */
+@media screen and (forced-colors:none){
+ body{isolation:isolate}
+ body::before,body::after{
+  content:"";position:fixed;z-index:-2;pointer-events:none;
+  width:max(123vw,105vh);height:max(55vw,60vh);
+  background:url("veil.webp") center/100% 100% no-repeat;
+ }
+ body::before{left:-47%;top:-20%;opacity:.19;transform:rotate(-12deg)}
+ body::after{right:-34%;bottom:-14%;opacity:.25;transform:rotate(-5deg)}
+ @media(max-aspect-ratio:4/5){
+  body::before{left:-68vh;top:-12%;opacity:.14}
+  body::after{right:-52vh;bottom:-9%;opacity:.21}
+ }
+ @media(prefers-reduced-motion:no-preference){
+  body::before{animation:mist-high 28s ease-in-out infinite alternate}
+  body::after{animation:mist-low 21s ease-in-out infinite alternate}
+  body:has(dialog[open])::before,body:has(dialog[open])::after{animation-play-state:paused}
+ }
+}
+@keyframes mist-high{
+ from{transform:translate3d(-6%,2%,0) rotate(-12deg)}
+ to{transform:translate3d(10%,-6%,0) rotate(-3deg) scale(1.08)}
+}
+@keyframes mist-low{
+ from{transform:translate3d(5%,4%,0) rotate(-5deg)}
+ to{transform:translate3d(-11%,-6%,0) rotate(6deg) scale(1.12)}
+}
